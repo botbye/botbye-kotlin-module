@@ -24,6 +24,7 @@ import kotlinx.coroutines.runBlocking
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import java.io.Closeable
+import java.time.Instant
 
 private fun defaultEvaluateHttpClient(config: BotbyeConfig): BotbyeHttpClient =
     OkHttpBotbyeClient(
@@ -163,6 +164,8 @@ class Botbye<R> private constructor(
      * No device [token] parameter by design: Level 2 is post-authentication and links to Level 1 via
      * [botbyeResult], not a raw token. A token together with user/event context is a combined
      * Level 1+2 call — use [evaluateFull].
+     *
+     * @throws IllegalArgumentException when [eventId] or [occurredAt] is out of range; see [BotbyeEventInfo].
      */
     suspend fun evaluateRiskScoring(
         request: R,
@@ -171,6 +174,8 @@ class Botbye<R> private constructor(
         eventStatus: BotbyeEventStatus,
         botbyeResult: String? = null,
         customFields: Map<String, String> = emptyMap(),
+        eventId: String? = null,
+        occurredAt: Instant? = null,
     ): BotbyeEvaluateResponse {
         val info = requireExtractor().extract(request)
 
@@ -185,11 +190,17 @@ class Botbye<R> private constructor(
                 eventStatus = eventStatus,
                 botbyeResult = botbyeResult,
                 customFields = customFields,
+                eventId = eventId,
+                occurredAt = occurredAt,
             ),
         )
     }
 
-    /** Combined Level 1+2 evaluation from a raw framework request (requires [withExtractor]). */
+    /**
+     * Combined Level 1+2 evaluation from a raw framework request (requires [withExtractor]).
+     *
+     * @throws IllegalArgumentException when [eventId] or [occurredAt] is out of range; see [BotbyeEventInfo].
+     */
     suspend fun evaluateFull(
         request: R,
         user: BotbyeUserInfo,
@@ -197,13 +208,15 @@ class Botbye<R> private constructor(
         eventStatus: BotbyeEventStatus,
         token: String? = null,
         customFields: Map<String, String> = emptyMap(),
+        eventId: String? = null,
+        occurredAt: Instant? = null,
     ): BotbyeEvaluateResponse {
         val info = requireExtractor().extract(request)
 
         return evaluate(
             BotbyeFullEvent(
                 request = info.copy(token = token ?: info.token),
-                event = BotbyeEventInfo(type = eventType, status = eventStatus),
+                event = BotbyeEventInfo(type = eventType, status = eventStatus, id = eventId, occurredAt = occurredAt),
                 user = user,
                 customFields = customFields,
             ),
