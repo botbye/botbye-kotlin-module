@@ -182,14 +182,11 @@ the time it received the event:
 | more than 24 hours and up to 7 days in the past | evaluated and answered, but not counted in the metrics |
 | more than 7 days in the past or more than 1 day ahead | refused |
 
-A refused request — an `eventId` outside the format or an `occurredAt` outside the 7-day / 1-day bounds — is answered
-with HTTP 200, `decision = BLOCK` and a non-null `error`. That is a normal answer, so the fail-open fallback does not
-apply. The SDK therefore checks both values when the event is built (`BotbyeEventInfo`, used by every risk and full
-call) and throws `IllegalArgumentException` instead of sending it. The time bounds are checked against the local clock
-and are available as `BotbyeEventInfo.MAX_OCCURRED_AT_AGE` / `MAX_OCCURRED_AT_LEAD`; the usual cause of an
-out-of-range time is a value in seconds or microseconds instead of milliseconds. A time more than 24 hours old but
-within 7 days is sent: whether to report such an event is your decision. If the report is not critical, catch the
-exception around the call.
+The SDK does not validate either value. The server answers a request with an `eventId` outside the format or an
+`occurredAt` outside the 7-day / 1-day bounds with HTTP 200, `decision = BLOCK` and a non-null `error` (signal
+`evaluation_error`), and does not record the event. That is a normal answer, so the fail-open fallback does not apply:
+the end user is blocked. Watch for `evaluation_error` in your responses; for `occurredAt`, the usual cause is a value in
+seconds or microseconds instead of milliseconds.
 
 ```kotlin
 botbye.evaluate(BotbyeRiskScoringEvent(
@@ -378,7 +375,7 @@ val config = BotbyeConfig(
 
 ## Error Handling
 
-The SDK follows a **fail-open** strategy. On network or server errors, `evaluate()` returns a default response (`BotbyeDecision.ALLOW` with error details) instead of throwing. The exception is an `eventId` or `occurredAt` the server would refuse: building the event throws `IllegalArgumentException` (see [Operation Id and Time](#operation-id-and-time)).
+The SDK follows a **fail-open** strategy. On network or server errors, `evaluate()` returns a default response (`BotbyeDecision.ALLOW` with error details) instead of throwing. A malformed `eventId` or `occurredAt` is not covered: the server answers it with `BLOCK` and `error` (see [Operation Id and Time](#operation-id-and-time)).
 
 ```kotlin
 val response = botbye.evaluate(event)

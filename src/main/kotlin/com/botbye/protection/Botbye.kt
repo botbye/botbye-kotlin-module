@@ -164,8 +164,6 @@ class Botbye<R> private constructor(
      * No device [token] parameter by design: Level 2 is post-authentication and links to Level 1 via
      * [botbyeResult], not a raw token. A token together with user/event context is a combined
      * Level 1+2 call — use [evaluateFull].
-     *
-     * @throws IllegalArgumentException when [eventId] or [occurredAt] is out of range; see [BotbyeEventInfo].
      */
     suspend fun evaluateRiskScoring(
         request: R,
@@ -196,11 +194,7 @@ class Botbye<R> private constructor(
         )
     }
 
-    /**
-     * Combined Level 1+2 evaluation from a raw framework request (requires [withExtractor]).
-     *
-     * @throws IllegalArgumentException when [eventId] or [occurredAt] is out of range; see [BotbyeEventInfo].
-     */
+    /** Combined Level 1+2 evaluation from a raw framework request (requires [withExtractor]). */
     suspend fun evaluateFull(
         request: R,
         user: BotbyeUserInfo,
