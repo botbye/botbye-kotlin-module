@@ -24,6 +24,7 @@ import kotlinx.coroutines.runBlocking
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import java.io.Closeable
+import java.time.Instant
 
 private fun defaultEvaluateHttpClient(config: BotbyeConfig): BotbyeHttpClient =
     OkHttpBotbyeClient(
@@ -171,6 +172,8 @@ class Botbye<R> private constructor(
         eventStatus: BotbyeEventStatus,
         botbyeResult: String? = null,
         customFields: Map<String, String> = emptyMap(),
+        eventId: String? = null,
+        occurredAt: Instant? = null,
     ): BotbyeEvaluateResponse {
         val info = requireExtractor().extract(request)
 
@@ -185,6 +188,8 @@ class Botbye<R> private constructor(
                 eventStatus = eventStatus,
                 botbyeResult = botbyeResult,
                 customFields = customFields,
+                eventId = eventId,
+                occurredAt = occurredAt,
             ),
         )
     }
@@ -197,13 +202,15 @@ class Botbye<R> private constructor(
         eventStatus: BotbyeEventStatus,
         token: String? = null,
         customFields: Map<String, String> = emptyMap(),
+        eventId: String? = null,
+        occurredAt: Instant? = null,
     ): BotbyeEvaluateResponse {
         val info = requireExtractor().extract(request)
 
         return evaluate(
             BotbyeFullEvent(
                 request = info.copy(token = token ?: info.token),
-                event = BotbyeEventInfo(type = eventType, status = eventStatus),
+                event = BotbyeEventInfo(type = eventType, status = eventStatus, id = eventId, occurredAt = occurredAt),
                 user = user,
                 customFields = customFields,
             ),

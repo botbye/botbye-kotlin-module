@@ -7,6 +7,7 @@ import com.fasterxml.jackson.annotation.JsonProperty
 import com.fasterxml.jackson.databind.PropertyNamingStrategies
 import com.fasterxml.jackson.databind.annotation.JsonAppend
 import com.fasterxml.jackson.databind.annotation.JsonNaming
+import java.time.Instant
 
 /**
  * Combined Level 1+2: Bot validation + risk evaluation in a single call.
@@ -38,6 +39,8 @@ data class BotbyeFullEvent(
             requestMethod: String? = null,
             requestUri: String? = null,
             customFields: Map<String, String> = emptyMap(),
+            eventId: String? = null,
+            occurredAt: Instant? = null,
         ) = BotbyeFullEvent(
             request = BotbyeRequestInfo(
                 ip = ip,
@@ -46,7 +49,7 @@ data class BotbyeFullEvent(
                 requestMethod = requestMethod,
                 requestUri = requestUri,
             ),
-            event = BotbyeEventInfo(type = eventType, status = eventStatus),
+            event = BotbyeEventInfo(type = eventType, status = eventStatus, id = eventId, occurredAt = occurredAt),
             user = user,
             customFields = customFields,
         )
